@@ -62,6 +62,23 @@ class ReplacerTest < Minitest::Test
     end
   end
 
+  def test_it_writes_values_containing_backslashes_verbatim
+    values = {
+      "DOUBLE" => 'p\\\\ss',
+      "WHOLE_MATCH" => 'a\\0b',
+      "AMPERSAND" => 'a\\&b',
+      "PRE_MATCH" => 'a\\`b',
+      "POST_MATCH" => "a\\'b",
+      "GROUP" => 'a\\1b',
+      "TRAILING" => "ab\\"
+    }
+    with_environment(values) do
+      File.write(@file_path, values.keys.map { |key| "#{key}={#{key}}" }.join("\n"))
+      Replacer.from(environment: @environment, output_file: @file_name).replace
+      assert_equal values.map { |key, value| "#{key}=#{value}" }.join("\n"), File.read(@file_name)
+    end
+  end
+
   def test_it_defaults_to_environment_specific_token
     with_environment({"STAGING_NAME" => "Seanster", "NAME" => "Sean"}) do
       File.write(@file_path, "NAME={NAME}")

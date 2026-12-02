@@ -40,7 +40,8 @@ class Replacer
   def replace
     content = File.read(@template_path)
     tokens_needing_replacement.each do |token|
-      content.gsub!(/(?<!\$)\{#{token}\}/, get_value(token))
+      # Block form, so backslash sequences in a secret (\\, \0, \&) are written literally
+      content.gsub!(/(?<!\$)\{#{token}\}/) { get_value(token) }
     end
     File.write(@output_path, content)
     File.delete(@template_path) if @delete_template && @output_path != @template_path
